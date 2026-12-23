@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "sim2real")(type "KiCad")(uri "${KIPRJMOD}/lib/sim2real.kicad_sym")(options "")(descr "sim2real_board project symbols"))
+)

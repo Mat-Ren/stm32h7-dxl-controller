@@ -1,0 +1,14 @@
+# KiCad backups / autosave / locks
+*-backups/
+_autosave-*
+\#auto_saved_files\#
+~*.lck
+*.lck
+
+# Caches and per-user settings
+fp-info-cache
+*.kicad_prl
+
+# Fabrication outputs (uncomment if you don't want them tracked)
+# gerber/
+# *.zip
