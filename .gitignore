@@ -12,3 +12,4 @@ fp-info-cache
 # Fabrication outputs (uncomment if you don't want them tracked)
 # gerber/
 # *.zip
+.history/
