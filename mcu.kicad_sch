@@ -4475,6 +4475,17 @@
 		)
 		(uuid "f0b516bd-40a3-42c8-b423-12ddee998b5a")
 	)
+	(hierarchical_label "EN_LEG1"
+		(shape output)
+		(at 200.66 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "13944a23-c85e-482a-a491-8a59e87e9a56")
+	)
 	(hierarchical_label "IMU_INT1"
 		(shape input)
 		(at 111.76 66.04 90)
@@ -4497,6 +4508,39 @@
 		)
 		(uuid "2b70c2e9-c79c-4144-bde5-0dd46ea0f093")
 	)
+	(hierarchical_label "ILM_LEG2"
+		(shape input)
+		(at 165.1 66.04 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2e43f071-2ccd-4c6f-ad2b-fd7975be2112")
+	)
+	(hierarchical_label "FLT_LEG3"
+		(shape input)
+		(at 215.9 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2e6ea1b8-a849-4e99-86a2-d36a1a7bcae2")
+	)
+	(hierarchical_label "FLT_LEG1"
+		(shape input)
+		(at 210.82 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "302f7838-00fd-481f-b55c-f3693f4c9f85")
+	)
 	(hierarchical_label "VREF+"
 		(shape bidirectional)
 		(at 78.74 132.08 270)
@@ -4508,6 +4552,17 @@
 		)
 		(uuid "38ec296d-3dbc-46a4-9e57-4c80b1a3cc74")
 	)
+	(hierarchical_label "ILM_LEG1"
+		(shape input)
+		(at 157.48 66.04 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3ff5808e-4192-4707-867e-ce9f1980f1ca")
+	)
 	(hierarchical_label "IMU_CS"
 		(shape output)
 		(at 78.74 66.04 90)
@@ -4518,6 +4573,17 @@
 			(justify left)
 		)
 		(uuid "46af6853-fbc0-4aa1-b3af-6d831363eaf6")
+	)
+	(hierarchical_label "ILM_LEG4"
+		(shape input)
+		(at 68.58 66.04 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4e7e15c6-5fee-4732-91ff-6c83d36f95c1")
 	)
 	(hierarchical_label "VCP_TX"
 		(shape output)
@@ -4574,6 +4640,17 @@
 		)
 		(uuid "63fbc5bb-f9f1-4cc6-bfcf-a4c93d92ce6c")
 	)
+	(hierarchical_label "FLT_LEG2"
+		(shape input)
+		(at 213.36 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "6fe9d587-1e95-4b2c-be2e-e7ff953e3959")
+	)
 	(hierarchical_label "DXL_DE"
 		(shape output)
 		(at 71.12 66.04 90)
@@ -4607,6 +4684,17 @@
 		)
 		(uuid "7853cca7-8428-44df-8f91-b256caa658ee")
 	)
+	(hierarchical_label "EN_LEG3"
+		(shape output)
+		(at 205.74 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "84910f2e-f022-4ea9-a0a8-97348684b1aa")
+	)
 	(hierarchical_label "DXL_TX"
 		(shape output)
 		(at 73.66 66.04 90)
@@ -4618,6 +4706,17 @@
 		)
 		(uuid "902c48a3-c84f-4ccc-8279-95ee078a64dd")
 	)
+	(hierarchical_label "ILM_LEG3"
+		(shape input)
+		(at 167.64 66.04 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "920457cd-0176-48df-b1ab-3e3f798d2d19")
+	)
 	(hierarchical_label "RCC_OSC_IN"
 		(shape input)
 		(at 88.9 132.08 270)
@@ -4628,6 +4727,17 @@
 			(justify right)
 		)
 		(uuid "a73866c6-ed7f-45c3-babd-3a55734bf870")
+	)
+	(hierarchical_label "VBAT_SENSE"
+		(shape output)
+		(at 154.94 66.04 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b16b0f38-58c4-44a0-8662-5c6e1e2bda43")
 	)
 	(hierarchical_label "USB_DP"
 		(shape bidirectional)
@@ -4684,6 +4794,28 @@
 		)
 		(uuid "d93dc853-a438-4371-81d0-dee578c0bd5a")
 	)
+	(hierarchical_label "FLT_LEG4"
+		(shape input)
+		(at 218.44 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e893f615-cf10-4581-baec-9f1e896209e1")
+	)
+	(hierarchical_label "EN_LEG2"
+		(shape output)
+		(at 203.2 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ebcb103c-7847-4c20-b7f6-164f1d449611")
+	)
 	(hierarchical_label "DEBUG_JTCK-SWCLK"
 		(shape output)
 		(at 104.14 66.04 90)
@@ -4694,6 +4826,17 @@
 			(justify left)
 		)
 		(uuid "f2b3416c-08e8-4399-aba6-4f3a51ce2d2a")
+	)
+	(hierarchical_label "EN_LEG4"
+		(shape output)
+		(at 208.28 132.08 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f477837e-e617-492f-85ac-60798ebd25b8")
 	)
 	(hierarchical_label "IMU_SCK"
 		(shape output)
