@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sim2real_board 配線ガイド（オフライン用）</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#66645e;--line:#dcd8cf;--card:#fff;--acc:#2f5d8a;--warn:#9a5b00;--warnbg:#fff6e5;--ok:#2d6a3e;--okbg:#eaf5ec;--q:#7a2e2e;--qbg:#fbecec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1a;--fg:#e9e7e1;--mut:#a6a39b;--line:#3a3935;--card:#232321;--acc:#8fb8e0;--warn:#f0b75a;--warnbg:#3a2e18;--ok:#8fd19e;--okbg:#1f3324;--q:#f0a0a0;--qbg:#3a2020;--code:#2c2b28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.75 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:1.7rem;line-height:1.3;margin:0 0 4px}
+h2{font-size:1.25rem;margin:48px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:28px 0 8px}
+p,li{max-width:76ch}
+.sub{color:var(--mut);margin:0 0 20px}
+nav{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 18px;margin:20px 0}
+nav ol{margin:0;padding-left:1.4em;columns:2;column-gap:32px}
+nav a{color:var(--acc);text-decoration:none}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:.92rem;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--code);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.88em}
+.box{border-radius:8px;padding:10px 14px;margin:12px 0;border:1px solid var(--line)}
+.warn{background:var(--warnbg);border-color:var(--warn)}
+.ok{background:var(--okbg);border-color:var(--ok)}
+.q{background:var(--qbg);border-color:var(--q)}
+.box b:first-child{display:block;margin-bottom:2px}
+.tag{display:inline-block;font-size:.75rem;padding:0 6px;border-radius:4px;margin-right:4px;vertical-align:1px;font-weight:600}
+.v{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.u{background:var(--qbg);color:var(--q);border:1px solid var(--q)}
+.e{background:var(--warnbg);color:var(--warn);border:1px solid var(--warn)}
+.stack{display:grid;gap:3px;margin:12px 0;max-width:640px}
+.stack div{padding:6px 12px;border-radius:4px;font-size:.9rem}
+.cu{background:#c98a3a;color:#1d1d1b}.cu.in{background:#d9b98a}
+.di{background:#8fae7e;color:#1d1d1b;font-size:.78rem!important;padding:2px 12px!important}
+ul.check{list-style:none;padding-left:0}
+ul.check li::before{content:"☐ ";color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>sim2real_board 配線ガイド（オフライン用）</h1>
+<p class="sub">2026-12-30 作成。部品の置き場所は <code>pcb_placement_guide.html</code> を見てください。ここでは「どう配線するか」をまとめています。</p>
+
+<div class="box">
+<b>印の意味</b>
+<span class="tag v">確認済</span>データシートや JLC 公式ページで確かめた値です。出典を書いています。<br>
+<span class="tag e">計算・目安</span>式や一般的な目安から出した値です。設計の出発点に使ってください。<br>
+<span class="tag u">未確認</span>確かめていないことです。オンラインになったら確認してください。
+</div>
+
+<nav><ol start="0">
+<li><a href="#s0">始める前に</a></li>
+<li><a href="#s1">層構成（2層 or 4層）</a></li>
+<li><a href="#s2">JLC の製造ルールと Board Setup の値</a></li>
+<li><a href="#s3">電流と線幅</a></li>
+<li><a href="#s4">ネットクラスの設定</a></li>
+<li><a href="#s5">配線の順番</a></li>
+<li><a href="#s6">ブロック別の配線ルール</a></li>
+<li><a href="#s7">ベタ（ゾーン）の作り方</a></li>
+<li><a href="#s8">DRC と最終チェック</a></li>
+<li><a href="#s9">JLC 発注データの出力</a></li>
+<li><a href="#s10">未確認・あとで決めること</a></li>
+</ol></nav>
+
+<h2 id="s0">0. 始める前に</h2>
+<ol>
+<li><code>git pull</code> で最新を取ってきます。</li>
+<li>PCB エディタで <b>「回路図から PCB を更新」（F8）</b> を実行して、保存します。
+  <ul>
+  <li>2026-12-30 の時点で、PCB には削除した F1 と ILM の 10nF ×4（C28・C32・C37・C42）がまだ残っています。</li>
+  <li>J8 の + 側のネット名も古い <code>Net-(J8-Pin_2)</code> のままです。F8 を実行すると <code>+BATT</code> になります。</li>
+  </ul></li>
+<li><b>層数を先に決めます</b>（次の章）。配線のあとで層数を変えると、やり直しが多くなります。</li>
+<li><b>基板外形（Edge.Cuts）を先に描くことを勧めます。</b> 外形がないと、ベタ（ゾーン）の範囲が決まらず、端からの距離も DRC で確かめられません。仮の四角でも十分です。</li>
+<li>J3（STDC14）と U4（BD2264G）は自分ではんだ付けします。そのため、回路図で「部品表から除外」、PCB で「ポジションファイルから除外」にチェックを入れます。どちらのフットプリントも、まわりにはんだごてが入る隙間を空けておきます。</li>
+</ol>
+
+<h2 id="s1">1. 層構成</h2>
+<div class="box warn">
+<b>4層にする場合の大事な注意</b>
+<span class="tag v">確認済</span>JLC の 4層の内層の銅は、標準で <b>0.5oz</b>（約 17µm）です。外層は 1oz（35µm）です。出典は JLC Capabilities の「Finished Inner Layer Copper: 0.5 oz by default」です。<br>
+内層は薄いので、<b>+BATT や脚の出力のような大電流は、外層（表と裏）で流します。</b> 内層は GND の面と、電流の小さい配線に使います。
+</div>
+
+<h3>4層（勧める構成）</h3>
+<div class="stack">
+<div class="cu">L1 F.Cu（1oz）：部品・信号・+BATT と脚出力のベタ</div>
+<div class="di">プリプレグ</div>
+<div class="cu in">L2 In1.Cu（0.5oz）：GND 全面。切らないでください</div>
+<div class="di">コア</div>
+<div class="cu in">L3 In2.Cu（0.5oz）：GND 全面（＋必要なら +3V3 の島や細い信号）</div>
+<div class="di">プリプレグ</div>
+<div class="cu">L4 B.Cu（1oz）：+BATT と脚出力のベタ（L1 と並列にする）・信号の逃げ道</div>
+</div>
+<ul>
+<li><b>L2 を GND の面にすると、L1 の信号のすぐ下に GND がきます。</b> USB、SPI、発振器の線が安定し、降圧回路のノイズも広がりにくくなります。</li>
+<li><b>大電流は L1 と L4 の両方にベタを作って、ビアでたくさんつなぎます。</b> 実質 2倍の幅になります。</li>
+<li>KiCad での変更方法：基板設定 → 基板スタックアップ → 物理スタックアップで、銅層の数を 4 にします。<span class="tag u">未確認</span>KiCad 10 で項目名が少し違うかもしれません。</li>
+<li>JLC で注文するときは、層構成（スタックアップ）の選択肢が出ます。インピーダンス制御は「なし」で大丈夫です（理由は 6-6 の USB の項）。</li>
+</ul>
+
+<h3>2層にする場合</h3>
+<ul>
+<li>B.Cu をできるだけ GND の面にして、F.Cu に信号と電源を通します。B.Cu で信号を通すときは短くして、GND の面を大きく切らないようにします。</li>
+<li>+BATT と脚出力は F.Cu の太いベタにします。足りなければ、B.Cu にも部分的なベタを作ってビアでつなぎます。</li>
+<li>2層でも作れますが、降圧回路（U7）と MCU の近くで GND が細切れになりやすいので、4層より慎重に作る必要があります。</li>
+</ul>
+
+<h2 id="s2">2. JLC の製造ルールと Board Setup の値</h2>
+<p><span class="tag v">確認済</span>2026-12-30 に JLC の公式ページ（jlcpcb.com/capabilities/pcb-capabilities）で確認しました。1oz 銅の場合です。</p>
+<table>
+<tr><th>項目</th><th>JLC の限界</th><th>このボードで使う値（余裕あり）</th></tr>
+<tr><td>線幅 / 間隔</td><td>2層 0.10/0.10mm、4層 0.09/0.09mm</td><td><b>最小 0.15mm / 0.15mm</b>、普段は 0.2 / 0.2mm</td></tr>
+<tr><td>ビア（穴 / 直径）</td><td>最小 0.15/0.25mm。ただし、穴 0.2–0.25mm で直径 0.45mm 未満のものと、穴 0.15mm 以下のものは<b>追加料金</b>がかかる</td><td><b>穴 0.3mm / 直径 0.6mm</b>（追加料金なし）</td></tr>
+<tr><td>ビアの穴と線の距離</td><td>0.2mm</td><td>0.25mm</td></tr>
+<tr><td>パッドと線の距離</td><td>0.1mm</td><td>0.15mm（LQFP の 0.5mm ピッチ周辺だけ 0.15mm、ほかは 0.2mm）</td></tr>
+<tr><td>異なるネットの SMD パッド間</td><td>0.15mm</td><td>そのまま</td></tr>
+<tr><td>スルーホール（PTH）と線の距離</td><td>最小 0.28mm（0.35mm 推奨）</td><td>0.35mm</td></tr>
+<tr><td>基板の端から銅まで</td><td>0.2mm（ルーター加工）</td><td><b>0.3–0.5mm</b></td></tr>
+<tr><td>シルクの線幅 / 文字の高さ</td><td>0.15mm / 1.0mm 以上</td><td>0.15mm / 1.0mm</td></tr>
+<tr><td>パッドとシルクの距離</td><td>0.15mm</td><td>そのまま</td></tr>
+<tr><td>穴の位置の精度</td><td>±0.075mm</td><td>—</td></tr>
+</table>
+<p>これらの値は、KiCad の「基板設定 → デザインルール → 制約」に入れます。そうすると、DRC で JLC の限界を下回るところが見つかります。</p>
+
+<h2 id="s3">3. 電流と線幅</h2>
+<h3>3-1. どこにどれだけ電流が流れるか</h3>
+<table>
+<tr><th>経路</th><th>ネット名</th><th>電流の見積もり</th><th>根拠</th></tr>
+<tr><td>電池入口 J8 → TVS D2・C14 → eFuse 4個の IN と U7 の VIN</td><td><code>+BATT</code></td><td><b>最大 20A</b>（実際は 10A 前後）</td><td><span class="tag e">計算・目安</span>eFuse の制限 5A × 4脚 = 20A。モーターの実際の電流は、ストール 0.8A × 16台（11.1V）を 14.8V に換算して、効率 90% として約 10A</td></tr>
+<tr><td>eFuse OUT → D3–D6、C24 など → 脚の XT60（J12–J15）</td><td><code>Net-(D3-K)</code>〜<code>Net-(D6-K)</code></td><td><b>1脚あたり最大 5A</b></td><td><span class="tag v">確認済</span>RILM 665Ω で制限 5.0A（以前の設計の値）</td></tr>
+<tr><td>GND の戻り（J8 の − と J12–J15 の −）</td><td><code>GND</code></td><td>+BATT と同じ</td><td>行きと同じ電流が戻ります</td></tr>
+<tr><td>降圧の出力 L1 → Q1–Q3 → +5V → U5</td><td><code>VIN_5V</code>, <code>+5V</code></td><td>1A 以下</td><td><span class="tag e">計算・目安</span>5V の使い道は主に 3.3V の LDO（U5）です。STM32H743 は数百 mA</td></tr>
+<tr><td>+3V3 の幹線</td><td><code>+3V3</code></td><td>0.5A 以下</td><td><span class="tag e">計算・目安</span>AMS1117 自体の上限が 1A です</td></tr>
+<tr><td>そのほかの信号</td><td>—</td><td>mA 程度</td><td>—</td></tr>
+</table>
+
+<h3>3-2. 必要な線幅（IPC-2221 の式）</h3>
+<p><span class="tag e">計算・目安</span>IPC-2221 の式 I = k·ΔT<sup>0.44</sup>·A<sup>0.725</sup> で計算しました（外層 k=0.048、内層 k=0.024）。<b>1本の線で流した場合の目安です。</b> ベタや両面並列にすれば、必要な幅は小さくなります。</p>
+<table>
+<tr><th>電流</th><th>外層 1oz<br>温度上昇 10°C</th><th>外層 1oz<br>温度上昇 20°C</th><th>外層 2oz<br>温度上昇 10°C</th><th>内層 0.5oz<br>温度上昇 10°C</th></tr>
+<tr><td class="n">0.5A</td><td class="n">0.12mm</td><td class="n">0.08mm</td><td class="n">0.06mm</td><td class="n">0.60mm</td></tr>
+<tr><td class="n">1A</td><td class="n">0.30mm</td><td class="n">0.20mm</td><td class="n">0.15mm</td><td class="n">1.56mm</td></tr>
+<tr><td class="n">2A</td><td class="n">0.78mm</td><td class="n">0.51mm</td><td class="n">0.39mm</td><td class="n">4.07mm</td></tr>
+<tr><td class="n">3A</td><td class="n">1.37mm</td><td class="n">0.90mm</td><td class="n">0.68mm</td><td class="n">7.11mm</td></tr>
+<tr><td class="n">5A</td><td class="n"><b>2.77mm</b></td><td class="n">1.82mm</td><td class="n">1.38mm</td><td class="n">14.4mm</td></tr>
+<tr><td class="n">10A</td><td class="n">7.19mm</td><td class="n">4.72mm</td><td class="n">3.60mm</td><td class="n">37.4mm</td></tr>
+<tr><td class="n">20A</td><td class="n"><b>18.7mm</b></td><td class="n">12.3mm</td><td class="n">9.36mm</td><td class="n">97.4mm</td></tr>
+</table>
+
+<h3>3-3. このボードでの決め方</h3>
+<table>
+<tr><th>経路</th><th>作り方（1oz の場合）</th></tr>
+<tr><td><code>+BATT</code> の幹線（J8 → eFuse 群）</td><td><b>F.Cu と B.Cu の両方にベタ</b>を作り、それぞれ幅 10mm 以上にします。ビアで並列につなぎます。20A でも 10°C 前後の上昇に収まる計算です。J8 から eFuse までは、できるだけ短くします。</td></tr>
+<tr><td>脚ごとの出力（eFuse OUT → J12–J15）</td><td>幅 <b>3mm 以上</b>（両面並列なら片面 2mm 以上）。短く、まっすぐにします。</td></tr>
+<tr><td>GND</td><td>内層（4層）または B.Cu（2層）を全面ベタにします。J8 の − と J12–J15 の − の近くには、GND ビアを多めに打ちます。</td></tr>
+<tr><td><code>VIN_5V</code> / <code>+5V</code></td><td>1.0mm</td></tr>
+<tr><td><code>+3V3</code></td><td>幹線 0.5mm、各ピンへの枝 0.3mm（パッドより太くしない）</td></tr>
+<tr><td>U7 の VIN（+BATT から）</td><td>1.0mm 以上か、ベタの一部にします。</td></tr>
+<tr><td>信号全般</td><td>0.2mm</td></tr>
+</table>
+
+<h3>3-4. ビアに流せる電流</h3>
+<p><span class="tag u">未確認</span>穴 0.3mm のビア 1個に流せる電流は、一般に「1A 前後」と言われます。ただし、メッキの厚さ（JLC は平均 18µm <span class="tag v">確認済</span>）や温度条件で変わるので、正確な値は確かめていません。</p>
+<p>余裕を見て、<b>1A につきビア 1個以上</b>とします。</p>
+<ul>
+<li>脚の出力を表から裏へ渡す場所：<b>6–8個</b></li>
+<li>+BATT の幹線：<b>20個以上</b></li>
+<li>GND の大電流の戻り（J8・J12–J15 の − の近く）：同じくらい</li>
+</ul>
+
+<h2 id="s4">4. ネットクラスの設定</h2>
+<p>「基板設定 → ネットクラス」で作ります。KiCad 10 では、ネットをパターン（名前）でクラスに割り当てられます。</p>
+<table>
+<tr><th>クラス名（例）</th><th>線幅</th><th>間隔</th><th>ビア（直径/穴）</th><th>割り当てるネット</th></tr>
+<tr><td>Default</td><td>0.2</td><td>0.2</td><td>0.6 / 0.3</td><td>ほかのすべて</td></tr>
+<tr><td>BATT</td><td>3.0</td><td>0.3</td><td>0.8 / 0.4</td><td><code>+BATT</code></td></tr>
+<tr><td>LEG</td><td>3.0</td><td>0.3</td><td>0.8 / 0.4</td><td><code>Net-(D3-K)</code> <code>Net-(D4-K)</code> <code>Net-(D5-K)</code> <code>Net-(D6-K)</code>（4つを1つずつ登録）</td></tr>
+<tr><td>PWR5V</td><td>1.0</td><td>0.2</td><td>0.6 / 0.3</td><td><code>/Power_Input/VIN_5V</code> <code>+5V</code> <code>/Power_Management/VBUS(LP)</code></td></tr>
+<tr><td>PWR3V3</td><td>0.5</td><td>0.2</td><td>0.6 / 0.3</td><td><code>+3V3</code></td></tr>
+<tr><td>GND</td><td>0.5</td><td>0.2</td><td>0.6 / 0.3</td><td><code>GND</code></td></tr>
+</table>
+<ul>
+<li><span class="tag u">未確認</span>パターンにワイルドカード（<code>*</code> や <code>?</code>）が使えるかどうか、KiCad 10 の書式は確かめていません。確実なのは、ネット名をそのまま 1つずつ登録する方法です。</li>
+<li>BATT と LEG の線幅 3.0 は、線で引くときの初期値です。実際にはベタで作ってください（7章）。</li>
+<li>パッドより太い線は、パッドの手前で細くなります。パッドに入るところは、パッドの幅に合わせて大丈夫です。</li>
+</ul>
+
+<h2 id="s5">5. 配線の順番</h2>
+<ol>
+<li><b>GND の面</b>（4層は In1/In2、2層は B.Cu）のゾーンを先に作ります。</li>
+<li><b>大電流</b>：J8 → D2・C14 → 4つの eFuse の IN と U7 の VIN。続いて、各 eFuse の OUT → D3–D6・C24 など → J12–J15。</li>
+<li><b>降圧回路 U7</b>：入力コンデンサ、SW → L1、BOOT、出力コンデンサ、帰還（FB）。</li>
+<li><b>eFuse の小さい部品</b>：ILM・ITIMER・dVdt・OVLO・EN・FLT。</li>
+<li><b>MCU のバイパスコンデンサ</b>：全部のピンについて、ピン → コンデンサ → GND ビアを最短でつなぎます。</li>
+<li><b>発振器 Y1</b> と <b>リセット・BOOT</b>。</li>
+<li><b>USB</b>（J2 → U6 → MCU）。</li>
+<li><b>IMU の SPI</b>。</li>
+<li><b>DXL</b>（U3 → J4–J7）、デバッグ（J3）、EN/FLT/ADC などの残り。</li>
+<li>ゾーンを塗りつぶし（<code>B</code> キー）→ DRC → 直す、を繰り返します。</li>
+</ol>
+
+<h2 id="s6">6. ブロック別の配線ルール</h2>
+
+<h3>6-1. 電源の入口（J8・D2・C14–C17）</h3>
+<ul>
+<li>J8（XT60 オス）の + から、TVS の D2（SMBJ17CA）と大容量の C14（220µF 35V）をすぐ近くで通ります。その先で eFuse 群と U7 へ広げます。<b>D2 と C14 は J8 のすぐ近くに置きます</b>（外から来たサージと、ケーブルのインダクタンスによる電圧の跳ね上がりを最初に受け止めるため）。</li>
+<li>C15・C16（10µF）と C17（0.1µF）は回路図では同じ +BATT ですが、<b>U7 の入力コンデンサとして U7 のすぐ横</b>に置きます（6-3）。</li>
+<li>J8 の − は GND の面に、ビアをたくさん打ってつなぎます。</li>
+<li>XT60 はスルーホールなので、太い線やベタを直接つなぐと、はんだ付けで熱が逃げてしまいます。ベタの接続は「サーマルリリーフ」にして、スポーク（細い連結部）を太め（1mm 程度）にします。電流も熱も、どちらもほどほどに通るようにするためです。<span class="tag e">計算・目安</span></li>
+</ul>
+
+<h3>6-2. eFuse ×4（U8–U11、TPS259470A）</h3>
+<p><span class="tag v">確認済</span>TI のデータシート SLVSFC9C のレイアウトの章を要約しました。U8 のピン：1 EN、2 OVLO、4 FLT、5 IN、6 OUT、7 dVdt、8 GND、9 ILM、10 ITIMER（3 AUXOFF は未使用）。</p>
+<ul>
+<li><b>IN の 0.1µF</b>（C25 / C29 / C34 / C39）は、<b>IN（5）と GND（8）のすぐそば</b>に置きます。この IC のまわりで一番優先する部品です。</li>
+<li>RILM（R18 など）、CdVdt（C26 など）、CITIMER（C27 など）、OVLO の抵抗（R15/R16 など）は、それぞれのピンのすぐ近くに置きます。<b>これらの GND 側は、IC の GND ピン（8）の近くに戻します。</b> 大電流が流れる GND 経路の途中にはつながないでください。</li>
+<li>OUT 側のショットキー（D3–D6）と 1µF（C24 など）は、<b>OUT ピンの近く</b>に置きます。</li>
+<li><b>ILM（9）の線は短くします。</b> スイッチングするノード（U7 の SW、L1）から離します。<span class="tag v">確認済</span>ILM につながる容量は <b>50pF 未満</b>にします（p.42 の注記、§8.4.1）。コンデンサは付けません。</li>
+<li>ILM → 1k → MCU の ADC の線も、SW と大電流の線から離します。この線は MCU の近くまで細くて大丈夫です（0.2mm）。</li>
+<li>放熱：<span class="tag v">確認済</span>フットプリント sim2real:RPW0010A のパッドは 1–10 だけで、露出パッドはありません。熱は主に IN（5）・OUT（6）・GND（8）のピンから逃げるので、<b>この3つのピンにつながる銅を広く</b>して、GND はビアで内層の GND につなぎます。</li>
+<li>4脚とも同じ作りにすると、片方を作ってコピーできて楽です（「配置済みの同じ作りの部分を複製」は KiCad の機能にあります）。<span class="tag u">未確認</span>KiCad 10 でのメニュー名は確かめていません。</li>
+</ul>
+
+<h3>6-3. 降圧回路 U7（TPS56637、+BATT → 5V）</h3>
+<p><span class="tag v">確認済</span>TI のデータシートの §10.1 を要約しました。U7 のピン：2 FB、3 GND、6 SW、7 BOOT、8 VIN、9 GND（1 EN、4 PG、5 NC、10 MODE は未接続）。</p>
+<ul>
+<li><b>入力コンデンサ（C15・C16 の 10µF と C17 の 0.1µF）は、VIN（8）と GND（3/9）のすぐそば</b>に、同じ面で置きます。0.1µF の C17 を一番ピンに近くします。電流が流れるループの面積を最小にするためです。<b>このブロックで一番大事なルールです。</b></li>
+<li><b>SW（6）→ L1 は、短く太く</b>します。ただし、面積を必要以上に広げないでください（SW はノイズ源なので、広げるほどノイズを出すアンテナになります）。</li>
+<li>BOOT のコンデンサ C18（0.1µF）は、BOOT（7）と SW（6）の間に最短で置きます。</li>
+<li>出力コンデンサ（C19–C21）は L1 の出口に置きます。その GND を、CIN の GND と同じ場所に近づけて、ビアを何本か打って GND の面につなぎます。</li>
+<li><b>帰還（FB）：</b>
+  <ul>
+  <li>R10（73.2k）・R11（10k）と、R12（20k）＋C22（100pF）の直列（フィードフォワード）は、FB（2）の近くに置きます。</li>
+  <li>上側の抵抗へ行く 5V の線は、<b>出力コンデンサのところから別の細い線で引きます</b>。</li>
+  <li>FB の線は、SW と L1 から離します。L1 の真下も通さないでください。</li>
+  </ul></li>
+<li>データシートは 4層を推奨しています。2層にする場合は、このブロックの GND を細切れにしないよう特に注意します。</li>
+</ul>
+
+<h3>6-4. MCU（U1、STM32H743ZIT6）</h3>
+<ul>
+<li>どのコンデンサがどのピン用かは、<code>pcb_placement_guide.html</code> の MCU の図にあります。</li>
+<li><b>0.1µF は、MCU のピン → コンデンサ → GND ビアの順に最短でつなぎます。</b> コンデンサの GND 側のすぐ横にビアを打ちます。</li>
+<li>VCAP（71・106 → C10・C11）は、短く太め（0.3–0.4mm）にします。</li>
+<li>VDDA / VREF+（33・32 → C52・C53）は ADC の基準になるので、+3V3 の線を降圧回路や eFuse の近くを通さずに引きます。<span class="tag e">計算・目安</span></li>
+<li>VSS ピンは、そのピンの近くでビアを打って GND の面につなぎます。</li>
+<li>0.5mm ピッチのピンの間に線を通すのはやめます（パッドの間は約 0.2mm しかありません）。</li>
+</ul>
+
+<h3>6-5. 発振器 Y1（25MHz、2.5×2.0mm）</h3>
+<p>Y1 のピン：1・4 +3V3、2 GND、3 出力（→ MCU 23 番、RCC_OSC_IN）。水晶ではなく発振器なので、負荷コンデンサはありません。</p>
+<ul>
+<li><b>Y1 の出力 → MCU の 23 番は、できるだけ短く</b>します（目安 10mm 以内）。</li>
+<li>Y1 の電源ピンのすぐそばに、0.1µF を置きます。<span class="tag u">未確認</span>回路図では、ルートシートの C13（0.1µF、+3V3–GND）が Y1 用だと思われますが、確かめていません。回路図で C13 が Y1 の横に描かれているか見てください。</li>
+<li>Y1 の下と出力線の近くには、ほかの信号を通しません。まわりを GND で囲んで、GND ビアを打つと安心です。</li>
+</ul>
+
+<h3>6-6. USB（J2 → U6 → MCU 103/104）</h3>
+<ul>
+<li>D+ と D− は 2本並べて、同じくらいの長さで引きます。<b>U6（USBLC6）のパッドを経由</b>するように、J2 → U6 → MCU の順に通します（途中で分岐させないため）。</li>
+<li>J2 の A6/B6（D+）と A7/B7（D−）は、コネクタの近くで 1本にまとめます。</li>
+<li>ビアは使わないようにします。使うなら 2本とも同じ数にします。</li>
+<li>下の層の GND を切らないでください。</li>
+<li><span class="tag e">計算・目安</span>STM32 の USB はフルスピード（12Mbps）です。線が数 cm と短ければ、90Ω のインピーダンス制御まではしなくても動くことが多いです。<span class="tag u">未確認</span>JLC の 4層スタックアップで 90Ω 差動にする線幅と間隔は、計算していません。合わせたい場合は、JLC の Impedance Calculator を使ってください。</li>
+<li>CC の抵抗（R2・R3、5.1k）は J2 の近くに置きます。</li>
+</ul>
+
+<h3>6-7. IMU（U2、LSM6DSV16X）</h3>
+<ul>
+<li>SPI の 4本（CS 40、SCK 41、MISO 42、MOSI 43）と INT1/INT2（46、47）は、短く 0.2mm で引きます。</li>
+<li>電源ピン（5・8）のすぐそばに、バイパスコンデンサ C5・C6（0.1µF）を置きます。</li>
+<li>LGA パッケージなので、IC の真下の表面には線もビアも通しません（パッドの間でショートする危険を避けるため）。</li>
+<li><span class="tag u">未確認</span>ST のレイアウトの推奨（パッケージの下の銅をどうするか、など）は、ここでは確かめていません。応力や熱の影響を気にするなら、ST のアプリケーションノートを確認してください。</li>
+<li>降圧回路（U7・L1）と eFuse から離します（熱と振動による測定値のずれを減らすため）。</li>
+</ul>
+
+<h3>6-8. Dynamixel（U3 → J4–J7）</h3>
+<ul>
+<li>DXL_DATA（U3 の 2・3）は、J4–J7 の 2番ピンに 0.25mm 程度でつなぎます。並列に分岐して大丈夫です。</li>
+<li>プルアップ R1（10k）は U3 の近くに置きます。</li>
+<li>U3 の電源ピン（8）の近くに C7（0.1µF）を置きます。</li>
+<li>DXL の信号線は、脚への大電流の線とは並べずに、交差させる場合は直角に交差させます。</li>
+</ul>
+
+<h3>6-9. 電池電圧の測定（R13/R14/C23 → MCU 26 番）</h3>
+<ul>
+<li>分圧抵抗とコンデンサ C23 は <b>MCU の近く</b>に置きます。+BATT から R13 までは、0.2mm の細い線で引いて大丈夫です（電流はごくわずか）。</li>
+<li>分圧した後の線（MCU 26 番へ）は短くして、SW や大電流の線から離します。</li>
+</ul>
+
+<h3>6-10. 5V の切替回路（Q1–Q4、U4、U5）</h3>
+<ul>
+<li>USB の VBUS と降圧回路の 5V を切り替える部分です。電流は 1A 以下なので、1.0mm で十分です。</li>
+<li>U5（AMS1117、SOT-223）のタブ（2 番 = +3V3）は放熱にも使われるので、+3V3 の銅を少し広げます。</li>
+<li>U4（BD2264G）は自分ではんだ付けするので、まわりに少し余裕を空けておきます。</li>
+</ul>
+
+<h3>6-11. デバッグ（J3、STDC14）、スイッチ、取付穴</h3>
+<ul>
+<li>J3 は 1.27mm ピッチです。自分ではんだ付けするので、近くに背の高い部品を置かないでください。</li>
+<li>SWDIO（105）、SWCLK（109）、SWO（133）、NRST（25）、VCP の TX/RX（101/102）を J3 へつなぎます。</li>
+<li>取付穴 H1–H4 のまわりには、ネジの頭が当たる範囲に線を通さないでください（ショートと傷を防ぐため）。<span class="tag e">計算・目安</span>穴から 3–4mm くらい空けると安心です。</li>
+</ul>
+
+<h2 id="s7">7. ベタ（ゾーン）の作り方</h2>
+<ol>
+<li>「塗りつぶしゾーンを追加」（<code>Ctrl+Shift+Z</code>）を選び、層とネットを選んで、範囲の角を順にクリックします。</li>
+<li><b>GND の面</b>：基板全体を囲みます。4層なら In1 と In2、2層なら B.Cu（と F.Cu の空いたところ）に作ります。</li>
+<li><b>+BATT と脚出力</b>：F.Cu と B.Cu で、それぞれ経路の形に作ります。GND の面より<b>優先度を高く</b>します（ゾーンのプロパティの「優先度」）。</li>
+<li>ゾーンの間隔（クリアランス）は 0.3mm にします。大電流のゾーンのパッドへの接続は「ソリッド」が確実です。ただし、手ではんだ付けする部品（XT60 など）は、太いスポークのサーマルリリーフにします。</li>
+<li><code>B</code> キーで全部のゾーンを塗りつぶします。配線を変えたら、もう一度押します。</li>
+<li>ゾーンが孤立した島になったところ（どこにもつながっていない銅）は、削除するか、ビアでつなぎます。ゾーンのプロパティに「孤立した島を削除」の設定があります。</li>
+<li><b>GND のスティッチングビア</b>：GND の面が上下にある場所には、10mm 間隔くらいで GND ビアを散らします。基板の端に沿って並べるのも効果があります。<span class="tag e">計算・目安</span></li>
+</ol>
+
+<h2 id="s8">8. DRC と最終チェック</h2>
+<ul class="check">
+<li>DRC（検査 → デザインルールチェッカー）でエラー 0。「未配線」も 0。</li>
+<li>DRC の「PCB と回路図の整合性をテスト」にチェックを入れて、回路図との違いがないこと。</li>
+<li>Edge.Cuts が閉じた線になっていること（つながっていないと、外形が作れません）。</li>
+<li>3D ビューアで、部品同士がぶつかっていないこと。XT60 と USB コネクタが基板の端からはみ出す向きになっていること。</li>
+<li>U8–U11 の IN の 0.1µF（C25・C29・C34・C39）、U7 の入力コンデンサ（C15–C17）が、それぞれピンのすぐ横にあること。</li>
+<li>ILM の線にコンデンサがついていないこと（F8 で 10nF が消えていること）。</li>
+<li>J3 と U4 が、BOM とポジションファイルから外れていること。</li>
+<li>シルクの文字がパッドにかかっていないこと。極性の印（ダイオード、電解コンデンサ、IC の 1 番ピン、XT60 の +/−）が見えること。</li>
+<li>コネクタの近くに「+BATT」「GND」「LEG1」などの表示をシルクで入れると、組み立てのときに間違えにくくなります。</li>
+</ul>
+
+<h2 id="s9">9. JLC 発注データの出力</h2>
+<ol>
+<li><b>ガーバー</b>：「ファイル → 製造用出力 → ガーバー」。層を選んで出力し、同じ画面から「ドリルファイルを生成」も実行します。全部を 1つの zip にまとめます。</li>
+<li><b>BOM</b>：回路図エディタから出力します。JLC は「Comment / Designator / Footprint / LCSC Part #」の列を求めます。<span class="tag u">未確認</span>JLC の BOM の書式の細かい条件は、発注の前に JLC のページで確認してください。</li>
+<li><b>ポジションファイル（CPL）</b>：PCB エディタの「製造用出力 → 部品の位置」で出力します。列の名前を JLC の書式（Designator / Mid X / Mid Y / Layer / Rotation）に変える必要があります。</li>
+<li>JLC の画面で、部品の向き（回転）がずれていないかを必ず確認します。ずれは、IC・ダイオード・コネクタでよく起こります。</li>
+</ol>
+<div class="box ok">
+<b>オンラインのうちにやっておくと楽なこと</b>
+<ul>
+<li>KiCad のプラグイン「Fabrication Toolkit」を入れておきます（プラグイン &amp; コンテンツマネージャーから）。ガーバー・BOM・CPL を JLC の書式で一度に出力できます。<span class="tag u">未確認</span>KiCad 10 で動くかどうかは確かめていません。</li>
+<li>データシートの PDF を保存しておきます：TPS25947（SLVSFC9C）、TPS56637、STM32H743（DS12110）、AN4938（STM32H7 のハードウェアの始め方）、LSM6DSV16X。</li>
+<li>BOM の空いている「LCSC」の番号を埋めておきます（いま番号があるのは D1、U7、U8–U11 だけです）。</li>
+</ul>
+</div>
+
+<h2 id="s10">10. 未確認・あとで決めること</h2>
+<div class="box q">
+<ul>
+<li><b>層数（2層 or 4層）</b>：まだ決まっていません。私の勧めは 4層・1oz です（JLC で 5枚 $32、2層は $9.50。2026-12-29 の見積もり）。</li>
+<li><b>U3 の代わりの部品</b>：Nexperia の 74LVC2G241DC は JLC にありません。TI の SN74LVC2G241DCUR（C10430）が候補ですが、<b>ピン配置が同じかどうかは確かめていません</b>。データシートでピンを比べてから決めてください。</li>
+<li><b>VBAT 6 番ピンの 0.1µF</b>：あってもなくても大きな影響はありません。付けるかどうかは任意です。</li>
+<li><b>eFuse の露出パッドの有無</b>（6-2）、<b>ビア 1個に流せる電流</b>（3-4）、<b>USB の 90Ω の線幅</b>（6-6）、<b>KiCad 10 のメニュー名やワイルドカードの書式</b>：上の各項で「未確認」と書いたとおりです。</li>
+<li><b>マルツで買うもの</b>：CNC 3220-14-0300-00（STDC14）と BD2264G-MGTR（10個から）。注文のときに価格と型番を確認してください。</li>
+</ul>
+</div>
+
+</main>
+</body>
+</html>
