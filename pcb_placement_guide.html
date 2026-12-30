@@ -1,0 +1,353 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>sim2real_board 小部品の配置ガイド</title>
+<style>body{font-family:system-ui,"Noto Sans JP",sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#1f2937;line-height:1.65}
+h1{font-size:26px}h2{margin-top:40px;border-bottom:2px solid #e5e7eb;padding-bottom:4px}
+.warn{background:#fff7ed;border:2px solid #ea580c;border-radius:10px;padding:12px 18px}
+.tip{background:#eff6ff;border-left:5px solid #2563eb;padding:10px 16px;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}th,td{border:1px solid #d1d5db;padding:5px 8px;vertical-align:top}th{background:#f3f4f6}
+.lg{display:inline-block;margin-right:14px;font-size:14px}.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.fig{border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin:10px 0;background:#fff}</style></head><body>
+<h1>sim2real_board 小部品の配置ガイド</h1>
+<p>作成: 2026-12-29。<code>sim2real_board.kicad_pcb</code>（00:53 に保存された版）のピン位置とネットをもとにしています。</p>
+
+<div class="warn"><b>⚠ 先に1つ：ILM の 10nF（C28・C32・C37・C42、図では ※）は保留にしてください</b><br>
+TPS25947 のデータシート（p.42 の Note と §8.4.1）には「ILM ピンの容量は 50pF 未満にすること（動作を安定させるため）」と書かれています。
+以前、私は「1k ＋ 10nF」のフィルタを提案しましたが、このときこの注意書きを確認していませんでした。すみません。
+1k を挟んだ先の容量なら許されるのかどうか、データシートには書かれていません。安全なのは、10nF を<b>実装しない（DNP）</b>ことです。1k は残します。
+置き場所は、とりあえず図のとおり MCU の ADC ピンの近くに確保しておけば、あとでどちらに決めても困りません。</div>
+
+<h2>1. 置き方の基本（全部に共通）</h2>
+<ol>
+<li><b>先に IC を置き、そのあと IC の周りに小部品を置きます。</b>小部品は、つながるピンの真横に置きます。</li>
+<li>パスコンは、<b>+ 側を IC の電源ピンに、GND 側を IC の GND ピンに</b>、どちらも最短でつなげる向きにします。</li>
+<li>大電流（+BATT、eFuse の出力、5V）の経路を先に決めます。小さい信号は、そのすき間を通します。</li>
+</ol>
+<div class="tip"><b>どの部品がどこにつながるか、KiCad で確かめる方法</b><br>
+・回路図エディタで部品をクリックすると、PCB エディタでも同じ部品が選択されます（クロスプローブ）。<br>
+・PCB 上の細い線（ラットネスト）が、つながる先のピンを示しています。部品を動かすと線も一緒に動くので、線が一番短くなる場所が目安です。<br>
+・ただし +3V3 と GND のパスコンでは、ラットネストは「一番近いピン」に引かれるだけです。どのピンに置くかは、下の図を見て決めてください。</div>
+
+<h2>2. MCU（U1）の周り</h2>
+<span class="lg"><i style="background:#2563eb"></i>VDD のパスコン</span><span class="lg"><i style="background:#0d9488"></i>アナログ / USB / タイミング</span><span class="lg"><i style="background:#7c3aed"></i>VCAP</span><span class="lg"><i style="background:#ea580c"></i>ADC</span><span class="lg"><i style="background:#16a34a"></i>リセット・クロック・制御</span><span class="lg"><i style="background:#dc2626"></i>大電流経路</span><span class="lg"><i style="background:#9ca3af"></i>保留 / 未接続</span>
+<div class="fig"><svg viewBox="0 0 936 884" width="100%" style="max-width:936px" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="338.0" y="312.0" width="260" height="260" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+<text x="468.0" y="432.0" text-anchor="middle" font-size="22" font-weight="700" fill="#374151">U1 STM32H743</text><text x="468.0" y="460.0" text-anchor="middle" font-size="14" fill="#6b7280">基板上の向きそのまま（上から見た図）</text>
+<circle cx="351.0" cy="325.0" r="6" fill="#374151"/>
+<line x1="321.4200000000001" y1="328.25" x2="329.4200000000001" y2="328.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="334.75" x2="329.4200000000001" y2="334.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="341.25" x2="329.4200000000001" y2="341.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="347.75" x2="329.4200000000001" y2="347.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="354.25" x2="329.4200000000001" y2="354.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="360.75" x2="329.4200000000001" y2="360.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="367.25" x2="329.4200000000001" y2="367.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="373.75" x2="329.4200000000001" y2="373.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="380.25" x2="329.4200000000001" y2="380.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="386.75" x2="329.4200000000001" y2="386.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="393.25" x2="329.4200000000001" y2="393.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="399.75" x2="329.4200000000001" y2="399.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="406.25" x2="329.4200000000001" y2="406.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="412.75" x2="329.4200000000001" y2="412.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="419.25" x2="329.4200000000001" y2="419.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="425.75" x2="329.4200000000001" y2="425.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="432.25" x2="329.4200000000001" y2="432.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="438.75" x2="329.4200000000001" y2="438.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="445.25" x2="329.4200000000001" y2="445.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="451.75" x2="329.4200000000001" y2="451.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="458.25" x2="329.4200000000001" y2="458.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="464.75" x2="329.4200000000001" y2="464.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="471.25" x2="329.4200000000001" y2="471.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="477.75" x2="329.4200000000001" y2="477.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="484.25" x2="329.4200000000001" y2="484.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="490.75" x2="329.4200000000001" y2="490.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="497.25" x2="329.4200000000001" y2="497.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="503.75" x2="329.4200000000001" y2="503.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="510.25" x2="329.4200000000001" y2="510.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="516.75" x2="329.4200000000001" y2="516.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="523.25" x2="329.4200000000001" y2="523.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="529.75" x2="329.4200000000001" y2="529.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="536.25" x2="329.4200000000001" y2="536.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="542.75" x2="329.4200000000001" y2="542.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="549.25" x2="329.4200000000001" y2="549.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="321.4200000000001" y1="555.75" x2="329.4200000000001" y2="555.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="354.25" y1="580.5799999999999" x2="354.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="360.75" y1="580.5799999999999" x2="360.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="367.25" y1="580.5799999999999" x2="367.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="373.75" y1="580.5799999999999" x2="373.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="380.25" y1="580.5799999999999" x2="380.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="386.75" y1="580.5799999999999" x2="386.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="393.25" y1="580.5799999999999" x2="393.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="399.75" y1="580.5799999999999" x2="399.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="406.25" y1="580.5799999999999" x2="406.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="412.75" y1="580.5799999999999" x2="412.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="419.25" y1="580.5799999999999" x2="419.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="425.75" y1="580.5799999999999" x2="425.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="432.25" y1="580.5799999999999" x2="432.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="438.75" y1="580.5799999999999" x2="438.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="445.25" y1="580.5799999999999" x2="445.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="451.75" y1="580.5799999999999" x2="451.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="458.25" y1="580.5799999999999" x2="458.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="464.75" y1="580.5799999999999" x2="464.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="471.25" y1="580.5799999999999" x2="471.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="477.75" y1="580.5799999999999" x2="477.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="484.25" y1="580.5799999999999" x2="484.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="490.75" y1="580.5799999999999" x2="490.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="497.25" y1="580.5799999999999" x2="497.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="503.75" y1="580.5799999999999" x2="503.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="510.25" y1="580.5799999999999" x2="510.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="516.75" y1="580.5799999999999" x2="516.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="523.25" y1="580.5799999999999" x2="523.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="529.75" y1="580.5799999999999" x2="529.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="536.25" y1="580.5799999999999" x2="536.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="542.75" y1="580.5799999999999" x2="542.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="549.25" y1="580.5799999999999" x2="549.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="555.75" y1="580.5799999999999" x2="555.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="562.25" y1="580.5799999999999" x2="562.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="568.75" y1="580.5799999999999" x2="568.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="575.25" y1="580.5799999999999" x2="575.25" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="581.75" y1="580.5799999999999" x2="581.75" y2="588.5799999999999" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="555.75" x2="614.5799999999999" y2="555.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="549.25" x2="614.5799999999999" y2="549.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="542.75" x2="614.5799999999999" y2="542.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="536.25" x2="614.5799999999999" y2="536.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="529.75" x2="614.5799999999999" y2="529.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="523.25" x2="614.5799999999999" y2="523.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="516.75" x2="614.5799999999999" y2="516.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="510.25" x2="614.5799999999999" y2="510.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="503.75" x2="614.5799999999999" y2="503.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="497.25" x2="614.5799999999999" y2="497.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="490.75" x2="614.5799999999999" y2="490.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="484.25" x2="614.5799999999999" y2="484.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="477.75" x2="614.5799999999999" y2="477.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="471.25" x2="614.5799999999999" y2="471.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="464.75" x2="614.5799999999999" y2="464.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="458.25" x2="614.5799999999999" y2="458.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="451.75" x2="614.5799999999999" y2="451.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="445.25" x2="614.5799999999999" y2="445.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="438.75" x2="614.5799999999999" y2="438.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="432.25" x2="614.5799999999999" y2="432.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="425.75" x2="614.5799999999999" y2="425.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="419.25" x2="614.5799999999999" y2="419.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="412.75" x2="614.5799999999999" y2="412.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="406.25" x2="614.5799999999999" y2="406.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="399.75" x2="614.5799999999999" y2="399.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="393.25" x2="614.5799999999999" y2="393.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="386.75" x2="614.5799999999999" y2="386.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="380.25" x2="614.5799999999999" y2="380.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="373.75" x2="614.5799999999999" y2="373.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="367.25" x2="614.5799999999999" y2="367.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="360.75" x2="614.5799999999999" y2="360.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="354.25" x2="614.5799999999999" y2="354.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="347.75" x2="614.5799999999999" y2="347.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="341.25" x2="614.5799999999999" y2="341.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="334.75" x2="614.5799999999999" y2="334.75" stroke="#9ca3af" stroke-width="3"/>
+<line x1="606.5799999999999" y1="328.25" x2="614.5799999999999" y2="328.25" stroke="#9ca3af" stroke-width="3"/>
+<line x1="581.75" y1="295.4200000000001" x2="581.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="575.25" y1="295.4200000000001" x2="575.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="568.75" y1="295.4200000000001" x2="568.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="562.25" y1="295.4200000000001" x2="562.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="555.75" y1="295.4200000000001" x2="555.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="549.25" y1="295.4200000000001" x2="549.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="542.75" y1="295.4200000000001" x2="542.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="536.25" y1="295.4200000000001" x2="536.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="529.75" y1="295.4200000000001" x2="529.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="523.25" y1="295.4200000000001" x2="523.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="516.75" y1="295.4200000000001" x2="516.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="510.25" y1="295.4200000000001" x2="510.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="503.75" y1="295.4200000000001" x2="503.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="497.25" y1="295.4200000000001" x2="497.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="490.75" y1="295.4200000000001" x2="490.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="484.25" y1="295.4200000000001" x2="484.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="477.75" y1="295.4200000000001" x2="477.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="471.25" y1="295.4200000000001" x2="471.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="464.75" y1="295.4200000000001" x2="464.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="458.25" y1="295.4200000000001" x2="458.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="451.75" y1="295.4200000000001" x2="451.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="445.25" y1="295.4200000000001" x2="445.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="438.75" y1="295.4200000000001" x2="438.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="432.25" y1="295.4200000000001" x2="432.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="425.75" y1="295.4200000000001" x2="425.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="419.25" y1="295.4200000000001" x2="419.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="412.75" y1="295.4200000000001" x2="412.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="406.25" y1="295.4200000000001" x2="406.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="399.75" y1="295.4200000000001" x2="399.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="393.25" y1="295.4200000000001" x2="393.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="386.75" y1="295.4200000000001" x2="386.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="380.25" y1="295.4200000000001" x2="380.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="373.75" y1="295.4200000000001" x2="373.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="367.25" y1="295.4200000000001" x2="367.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="360.75" y1="295.4200000000001" x2="360.75" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<line x1="354.25" y1="295.4200000000001" x2="354.25" y2="303.4200000000001" stroke="#9ca3af" stroke-width="3"/>
+<polyline points="321.4200000000001,360.75 284.9200000000001,326.44444444444446 270.9200000000001,326.44444444444446" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="360.75" r="4" fill="#2563eb"/>
+<text x="264.9200000000001" y="331.44444444444446" text-anchor="end" font-size="15" fill="#2563eb" font-weight="600">C12 4.7µ（VBAT の近く） <tspan fill="#6b7280" font-weight="400">[6]</tspan></text>
+<polyline points="321.4200000000001,432.25 284.9200000000001,397.94444444444446 270.9200000000001,397.94444444444446" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="432.25" r="4" fill="#2563eb"/>
+<text x="264.9200000000001" y="402.94444444444446" text-anchor="end" font-size="15" fill="#2563eb" font-weight="600">C3 0.1µ <tspan fill="#6b7280" font-weight="400">[17]</tspan></text>
+<polyline points="321.4200000000001,471.25 284.9200000000001,436.94444444444446 270.9200000000001,436.94444444444446" fill="none" stroke="#16a34a" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="471.25" r="4" fill="#16a34a"/>
+<text x="264.9200000000001" y="441.94444444444446" text-anchor="end" font-size="15" fill="#16a34a" font-weight="600">Y1 OUT (発振器) <tspan fill="#6b7280" font-weight="400">[23]</tspan></text>
+<polyline points="321.4200000000001,484.25 284.9200000000001,462.94444444444446 270.9200000000001,462.94444444444446" fill="none" stroke="#16a34a" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="484.25" r="4" fill="#16a34a"/>
+<text x="264.9200000000001" y="467.94444444444446" text-anchor="end" font-size="15" fill="#16a34a" font-weight="600">C1 0.1µ (NRST) <tspan fill="#6b7280" font-weight="400">[25]</tspan></text>
+<polyline points="321.4200000000001,490.75 284.9200000000001,488.94444444444446 270.9200000000001,488.94444444444446" fill="none" stroke="#ea580c" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="490.75" r="4" fill="#ea580c"/>
+<text x="264.9200000000001" y="493.94444444444446" text-anchor="end" font-size="15" fill="#ea580c" font-weight="600">C23 100n (VBAT_SENSE) <tspan fill="#6b7280" font-weight="400">[26]</tspan></text>
+<polyline points="321.4200000000001,497.25 284.9200000000001,514.9444444444445 270.9200000000001,514.9444444444445" fill="none" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="497.25" r="4" fill="#9ca3af"/>
+<text x="264.9200000000001" y="519.9444444444445" text-anchor="end" font-size="15" fill="#9ca3af" font-weight="600">C28 10n ※ <tspan fill="#6b7280" font-weight="400">[27]</tspan></text>
+<polyline points="321.4200000000001,516.75 284.9200000000001,540.9444444444445 270.9200000000001,540.9444444444445" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="516.75" r="4" fill="#2563eb"/>
+<text x="264.9200000000001" y="545.9444444444445" text-anchor="end" font-size="15" fill="#2563eb" font-weight="600">C4 0.1µ <tspan fill="#6b7280" font-weight="400">[30]</tspan></text>
+<polyline points="321.4200000000001,533.0 284.9200000000001,566.9444444444445 270.9200000000001,566.9444444444445" fill="none" stroke="#0d9488" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="533.0" r="4" fill="#0d9488"/>
+<text x="264.9200000000001" y="571.9444444444445" text-anchor="end" font-size="15" fill="#0d9488" font-weight="600">C52 0.1µ + C53 1µ (VDDA/VREF+) <tspan fill="#6b7280" font-weight="400">[32/33]</tspan></text>
+<polyline points="321.4200000000001,542.75 284.9200000000001,592.9444444444445 270.9200000000001,592.9444444444445" fill="none" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="329.4200000000001" cy="542.75" r="4" fill="#9ca3af"/>
+<text x="264.9200000000001" y="597.9444444444445" text-anchor="end" font-size="15" fill="#9ca3af" font-weight="600">C42 10n ※ <tspan fill="#6b7280" font-weight="400">[34]</tspan></text>
+<polyline points="614.5799999999999,328.25 651.0799999999999,325.0 665.0799999999999,325.0" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="606.5799999999999" cy="328.25" r="4" fill="#2563eb"/>
+<text x="671.0799999999999" y="330.0" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C49 0.1µ <tspan fill="#6b7280" font-weight="400">[108]</tspan></text>
+<polyline points="614.5799999999999,341.25 651.0799999999999,351.0 665.0799999999999,351.0" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="606.5799999999999" cy="341.25" r="4" fill="#7c3aed"/>
+<text x="671.0799999999999" y="356.0" text-anchor="start" font-size="15" fill="#7c3aed" font-weight="600">C11 2.2µ (VCAP) <tspan fill="#6b7280" font-weight="400">[106]</tspan></text>
+<polyline points="614.5799999999999,412.75 651.0799999999999,409.5 665.0799999999999,409.5" fill="none" stroke="#0d9488" stroke-width="2"/>
+<circle cx="606.5799999999999" cy="412.75" r="4" fill="#0d9488"/>
+<text x="671.0799999999999" y="414.5" text-anchor="start" font-size="15" fill="#0d9488" font-weight="600">C54 0.1µ + C55 1µ (USB) <tspan fill="#6b7280" font-weight="400">[95]</tspan></text>
+<polyline points="614.5799999999999,484.25 651.0799999999999,481.0 665.0799999999999,481.0" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="606.5799999999999" cy="484.25" r="4" fill="#2563eb"/>
+<text x="671.0799999999999" y="486.0" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C48 0.1µ <tspan fill="#6b7280" font-weight="400">[84]</tspan></text>
+<polyline points="354.25,295.4200000000001 354.25,265.4200000000001 354.25,251.42000000000004" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="354.25" cy="303.4200000000001" r="4" fill="#2563eb"/>
+<text transform="translate(359.25,245.42000000000004) rotate(-50)" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C2 0.1µ [144]</text>
+<polyline points="393.25,295.4200000000001 393.25,265.4200000000001 393.25,251.42000000000004" fill="none" stroke="#16a34a" stroke-width="2"/>
+<circle cx="393.25" cy="303.4200000000001" r="4" fill="#16a34a"/>
+<text transform="translate(398.25,245.42000000000004) rotate(-50)" text-anchor="start" font-size="15" fill="#16a34a" font-weight="600">R9 10k (BOOT0) [138]</text>
+<polyline points="438.75,295.4200000000001 438.75,265.4200000000001 438.75,251.42000000000004" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="438.75" cy="303.4200000000001" r="4" fill="#2563eb"/>
+<text transform="translate(443.75,245.42000000000004) rotate(-50)" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C51 0.1µ [131]</text>
+<polyline points="503.75,295.4200000000001 503.75,265.4200000000001 503.75,251.42000000000004" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="503.75" cy="303.4200000000001" r="4" fill="#2563eb"/>
+<text transform="translate(508.75,245.42000000000004) rotate(-50)" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C50 0.1µ [121]</text>
+<polyline points="367.25,588.5799999999999 350.5357142857142,618.5799999999999 350.5357142857142,632.5799999999999" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="367.25" cy="580.5799999999999" r="4" fill="#2563eb"/>
+<text transform="translate(355.5357142857142,638.5799999999999) rotate(50)" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C44 0.1µ [39]</text>
+<polyline points="399.75,588.5799999999999 389.5357142857142,618.5799999999999 389.5357142857142,632.5799999999999" fill="none" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="399.75" cy="580.5799999999999" r="4" fill="#9ca3af"/>
+<text transform="translate(394.5357142857142,638.5799999999999) rotate(50)" text-anchor="start" font-size="15" fill="#9ca3af" font-weight="600">C32 10n ※ [44]</text>
+<polyline points="406.25,588.5799999999999 428.5357142857142,618.5799999999999 428.5357142857142,632.5799999999999" fill="none" stroke="#9ca3af" stroke-width="2"/>
+<circle cx="406.25" cy="580.5799999999999" r="4" fill="#9ca3af"/>
+<text transform="translate(433.5357142857142,638.5799999999999) rotate(50)" text-anchor="start" font-size="15" fill="#9ca3af" font-weight="600">C37 10n ※ [45]</text>
+<polyline points="451.75,588.5799999999999 467.5357142857142,618.5799999999999 467.5357142857142,632.5799999999999" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="451.75" cy="580.5799999999999" r="4" fill="#2563eb"/>
+<text transform="translate(472.5357142857142,638.5799999999999) rotate(50)" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C45 0.1µ [52]</text>
+<polyline points="516.75,588.5799999999999 506.5357142857142,618.5799999999999 506.5357142857142,632.5799999999999" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="516.75" cy="580.5799999999999" r="4" fill="#2563eb"/>
+<text transform="translate(511.5357142857142,638.5799999999999) rotate(50)" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C46 0.1µ [62]</text>
+<polyline points="575.25,588.5799999999999 558.5357142857142,618.5799999999999 558.5357142857142,632.5799999999999" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<circle cx="575.25" cy="580.5799999999999" r="4" fill="#7c3aed"/>
+<text transform="translate(563.5357142857142,638.5799999999999) rotate(50)" text-anchor="start" font-size="15" fill="#7c3aed" font-weight="600">C10 2.2µ (VCAP) [71]</text>
+<polyline points="581.75,588.5799999999999 597.5357142857142,618.5799999999999 597.5357142857142,632.5799999999999" fill="none" stroke="#2563eb" stroke-width="2"/>
+<circle cx="581.75" cy="580.5799999999999" r="4" fill="#2563eb"/>
+<text transform="translate(602.5357142857142,638.5799999999999) rotate(50)" text-anchor="start" font-size="15" fill="#2563eb" font-weight="600">C47 0.1µ [72]</text>
+</svg></div>
+<ul>
+<li>[ ] の中の数字はピン番号です。VDD ピンのすぐ隣には VSS (GND) ピンがあります（16/17、38/39、51/52、61/62、83/84、94/95、107/108、120/121、130/131）。0.1µ はこの2本をまたぐように置きます。</li>
+<li>回路図上は、0.1µ の11個は全部同じ +3V3 につながっています。どのコンデンサをどのピンに置いても、電気的には同じです。図の割り当ては一例です。番号の並び順どおりにすると、あとで探しやすくなります。</li>
+<li><b>正直なところ：</b>VDD ピンは11本（17, 30, 39, 52, 62, 72, 84, 108, 121, 131, 144）あり、0.1µ もちょうど11個です。そのため、VBAT（6番）専用の 0.1µ はありません。VBAT は +3V3 に直結しているので、図では C12 4.7µ を VBAT の近くに置く案にしました。どうしても気になる場合は、0.1µ を1個足してください。</li>
+<li>VDDA（33番）と VREF+（32番）は隣どうしのピンなので、C52 0.1µ ＋ C53 1µ の1組を2本の間に置きます。31番 VSSA が GND 側です。</li>
+<li>VCAP の C10 は71番、C11 は106番のすぐ横に置きます。この2本は内部の 1.2V 系なので、なるべく短くつなぎます。</li>
+<li>EN / FLT のプルアップ・プルダウン抵抗（R17, R20 など）は、MCU 側ではなく eFuse 側に置きます（次の章）。</li>
+</ul>
+
+<h2>3. eFuse（U8〜U11）の周り</h2>
+<div class="fig"><svg viewBox="0 0 900 520" width="100%" style="max-width:900px" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="303.999945" y="114.0" width="292.00011" height="292.0" rx="8" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+<rect x="353.74989" y="169.24989" width="27.5" height="27.5" fill="#16a34a" fill-opacity="0.35" stroke="#16a34a"/>
+<rect x="317.999945" y="221.499945" width="65.99989" height="27.49989" fill="#16a34a" fill-opacity="0.35" stroke="#16a34a"/>
+<rect x="317.999945" y="271.000165" width="65.99989" height="27.49989" fill="#9ca3af" fill-opacity="0.35" stroke="#9ca3af"/>
+<rect x="353.75022" y="328.74978" width="27.5" height="27.5" fill="#16a34a" fill-opacity="0.35" stroke="#16a34a"/>
+<rect x="406.000055" y="128.0" width="32.99989" height="264.0" fill="#dc2626" fill-opacity="0.35" stroke="#dc2626"/>
+<rect x="461.000055" y="128.0" width="32.99989" height="264.0" fill="#dc2626" fill-opacity="0.35" stroke="#dc2626"/>
+<rect x="518.74978" y="328.74978" width="27.5" height="27.5" fill="#0d9488" fill-opacity="0.35" stroke="#0d9488"/>
+<rect x="516.000165" y="271.000165" width="65.99989" height="27.49989" fill="#2563eb" fill-opacity="0.35" stroke="#2563eb"/>
+<rect x="516.000165" y="221.499945" width="65.99989" height="27.49989" fill="#ea580c" fill-opacity="0.35" stroke="#ea580c"/>
+<rect x="518.74978" y="169.24989" width="27.5" height="27.5" fill="#0d9488" fill-opacity="0.35" stroke="#0d9488"/>
+<polyline points="367.49989,182.99989 257.999945,167.0 247.99994500000003,167.0" fill="none" stroke="#16a34a" stroke-width="2"/><text x="241.99994500000003" y="163.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">1: EN/UVLO</text><text x="241.99994500000003" y="182.0" text-anchor="end" font-size="15" fill="#16a34a" font-weight="600">R17 100k → GND</text>
+<polyline points="350.99989,235.24989 257.999945,229.0 247.99994500000003,229.0" fill="none" stroke="#16a34a" stroke-width="2"/><text x="241.99994500000003" y="225.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">2: OVLO</text><text x="241.99994500000003" y="244.0" text-anchor="end" font-size="15" fill="#16a34a" font-weight="600">R15 300k / R16 20k</text>
+<polyline points="350.99989,284.75011 257.999945,291.0 247.99994500000003,291.0" fill="none" stroke="#9ca3af" stroke-width="2"/><text x="241.99994500000003" y="287.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">3: AUXOFF</text><text x="241.99994500000003" y="306.0" text-anchor="end" font-size="15" fill="#9ca3af" font-weight="600">(未接続)</text>
+<polyline points="367.50022,342.49978 257.999945,353.0 247.99994500000003,353.0" fill="none" stroke="#16a34a" stroke-width="2"/><text x="241.99994500000003" y="349.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">4: ~{FLT}</text><text x="241.99994500000003" y="368.0" text-anchor="end" font-size="15" fill="#16a34a" font-weight="600">R20 10k → +3V3</text>
+<polyline points="532.49978,182.99989 642.000055,167.0 652.000055,167.0" fill="none" stroke="#0d9488" stroke-width="2"/><text x="658.000055" y="163.0" font-size="15" font-weight="700" fill="#374151">10: ITIMER</text><text x="658.000055" y="182.0" font-size="15" fill="#0d9488" font-weight="600">C27 4.7nF</text>
+<polyline points="549.00011,235.24989 642.000055,229.0 652.000055,229.0" fill="none" stroke="#ea580c" stroke-width="2"/><text x="658.000055" y="225.0" font-size="15" font-weight="700" fill="#374151">9: ILM</text><text x="658.000055" y="244.0" font-size="15" fill="#ea580c" font-weight="600">R18 665Ω ＋ R19 1k</text>
+<polyline points="549.00011,284.75011 642.000055,291.0 652.000055,291.0" fill="none" stroke="#2563eb" stroke-width="2"/><text x="658.000055" y="287.0" font-size="15" font-weight="700" fill="#374151">8: GND</text><text x="658.000055" y="306.0" font-size="15" fill="#2563eb" font-weight="600">GND（下の部品の GND をここへ）</text>
+<polyline points="532.49978,342.49978 642.000055,353.0 652.000055,353.0" fill="none" stroke="#0d9488" stroke-width="2"/><text x="658.000055" y="349.0" font-size="15" font-weight="700" fill="#374151">7: dVdt</text><text x="658.000055" y="368.0" font-size="15" fill="#0d9488" font-weight="600">C26 470pF</text>
+<line x1="422.5" y1="260.0" x2="422.5" y2="86.0" stroke="#dc2626" stroke-width="2"/><text x="422.5" y="58.0" text-anchor="middle" font-size="15" font-weight="700" fill="#374151">5: IN</text><text x="422.5" y="76.0" text-anchor="middle" font-size="15" fill="#dc2626" font-weight="600">C25 0.1µ を一番近くに</text>
+<line x1="477.5" y1="260.0" x2="477.5" y2="434.0" stroke="#dc2626" stroke-width="2"/><text x="477.5" y="454.0" text-anchor="middle" font-size="15" font-weight="700" fill="#374151">6: OUT</text><text x="477.5" y="472.0" text-anchor="middle" font-size="15" fill="#dc2626" font-weight="600">D3 SS34 ＋ C24 1µ → J12</text>
+<text x="450.0" y="512" text-anchor="middle" font-size="13" fill="#6b7280">U8 (TPS259470A, 上から見た図・パッドは実寸比)  ※U9〜U11 も同じ並び</text></svg></div>
+<ul>
+<li><b>U8〜U11 は、それぞれ自分の XT60（J12〜J15）のすぐ近くに置きます。</b>+BATT → IN → OUT → XT60 の経路には最大 5A が流れるので、ここが一番太く・短くなるように置きます。</li>
+<li>データシート §8.4.1 に、次のように書かれています。
+  <ul>
+  <li>IN の 0.1µ（C25 など）は、IN と GND に一番近い場所に置く。</li>
+  <li>RILM、CdVdt、CITIMER、EN・OVLO の抵抗は、それぞれのピンの近くに置き、もう一方の端は IC の GND ピンへ最短でつなぐ。</li>
+  <li>SS34 と 1µ は OUT の近くに置く。</li>
+  </ul></li>
+<li><b>R19（1k）は ILM ピンの横に置きます。</b>こうすると、MCU まで延びる長い配線の容量が、1k の向こう側になります。上の ⚠ と同じ理由です。</li>
+<li>ILM の配線は、U7・L1（スイッチング電源）から離します（データシートの指示）。</li>
+<li>IN と OUT の大きなパッドは、放熱も兼ねています。銅箔を広く取り、ビアを打ちます。</li>
+</ul>
+<h3>4脚分の部品番号</h3>
+<table><tr><th>脚</th><th>eFuse</th><th>XT60</th><th>OUT 側</th><th>IN 0.1µ</th><th>OVLO</th><th>EN 100k</th><th>FLT 10k</th><th>dVdt</th><th>ITIMER</th><th>RILM 665Ω</th><th>ADC 1k / 10n</th><th>MCU ピン EN / FLT / ADC</th></tr><tr><td>1</td><td>U8</td><td>J12</td><td>D3, C24</td><td>C25</td><td>R15, R16</td><td>R17</td><td>R20</td><td>C26</td><td>C27</td><td>R18</td><td>R19, C28※</td><td>PE7 (58) / PE11 (64) / PC1 (27)</td></tr><tr><td>2</td><td>U9</td><td>J13</td><td>D4, C33</td><td>C29</td><td>R21, R22</td><td>R23</td><td>R24</td><td>C30</td><td>C31</td><td>R25</td><td>R26, C32※</td><td>PE8 (59) / PE12 (65) / PC4 (44)</td></tr><tr><td>3</td><td>U10</td><td>J14</td><td>D5, C38</td><td>C34</td><td>R27, R28</td><td>R29</td><td>R30</td><td>C35</td><td>C36</td><td>R31</td><td>R32, C37※</td><td>PE9 (60) / PE13 (66) / PC5 (45)</td></tr><tr><td>4</td><td>U11</td><td>J15</td><td>D6, C43</td><td>C39</td><td>R33, R34</td><td>R35</td><td>R36</td><td>C40</td><td>C41</td><td>R37</td><td>R38, C42※</td><td>PE10 (63) / PE14 (67) / PA0 (34)</td></tr></table>
+
+<h2>4. 5V 降圧（U7 TPS56637）の周り</h2>
+<div class="fig"><svg viewBox="0 0 900 520" width="100%" style="max-width:900px" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="249.00005499999997" y="59.000055" width="341.50005500000003" height="402.0" rx="8" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+<rect x="263.000055" y="163.749945" width="65.99989" height="27.49989" fill="#9ca3af" fill-opacity="0.35" stroke="#9ca3af"/>
+<rect x="263.000055" y="218.750055" width="65.99989" height="27.49989" fill="#ea580c" fill-opacity="0.35" stroke="#ea580c"/>
+<rect x="263.000055" y="273.750055" width="65.99989" height="27.49989" fill="#2563eb" fill-opacity="0.35" stroke="#2563eb"/>
+<rect x="263.000055" y="328.749835" width="65.99989" height="27.49989" fill="#9ca3af" fill-opacity="0.35" stroke="#9ca3af"/>
+<rect x="333.949945" y="381.000055" width="27.49989" height="65.99989" fill="#d1d5db" fill-opacity="0.35" stroke="#d1d5db"/>
+<rect x="476.949945" y="260.000165" width="27.49989" height="186.99989" fill="#dc2626" fill-opacity="0.35" stroke="#dc2626"/>
+<rect x="531.950165" y="381.000055" width="27.49989" height="65.99989" fill="#0d9488" fill-opacity="0.35" stroke="#0d9488"/>
+<rect x="532.50011" y="73.00011" width="44.0" height="231.0" fill="#dc2626" fill-opacity="0.35" stroke="#dc2626"/>
+<rect x="404.900055" y="73.000055" width="43.99989" height="231.00010999999998" fill="#dc2626" fill-opacity="0.35" stroke="#dc2626"/>
+<rect x="333.949945" y="73.000055" width="27.49989" height="65.99989" fill="#d1d5db" fill-opacity="0.35" stroke="#d1d5db"/>
+<polyline points="296.0,177.49989 203.00005499999997,167.0 193.00005499999997,167.0" fill="none" stroke="#9ca3af" stroke-width="2"/><text x="187.00005499999997" y="163.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">1: EN</text><text x="187.00005499999997" y="182.0" text-anchor="end" font-size="15" fill="#9ca3af" font-weight="600">EN（未接続でOK）</text>
+<polyline points="296.0,232.5 203.00005499999997,229.0 193.00005499999997,229.0" fill="none" stroke="#ea580c" stroke-width="2"/><text x="187.00005499999997" y="225.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">2: FB</text><text x="187.00005499999997" y="244.0" text-anchor="end" font-size="15" fill="#ea580c" font-weight="600">R10 / R11 / C22（R12 経由）</text>
+<polyline points="296.0,287.5 203.00005499999997,291.0 193.00005499999997,291.0" fill="none" stroke="#2563eb" stroke-width="2"/><text x="187.00005499999997" y="287.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">3: AGND</text><text x="187.00005499999997" y="306.0" text-anchor="end" font-size="15" fill="#2563eb" font-weight="600">AGND</text>
+<polyline points="296.0,342.49978 203.00005499999997,353.0 193.00005499999997,353.0" fill="none" stroke="#9ca3af" stroke-width="2"/><text x="187.00005499999997" y="349.0" text-anchor="end" font-size="15" font-weight="700" fill="#374151">4: PG</text><text x="187.00005499999997" y="368.0" text-anchor="end" font-size="15" fill="#9ca3af" font-weight="600">PG（未接続）</text>
+<polyline points="554.50011,188.50011 636.50011,229.0 646.50011,229.0" fill="none" stroke="#dc2626" stroke-width="2"/><text x="652.50011" y="225.0" font-size="15" font-weight="700" fill="#374151">8: VIN</text><text x="652.50011" y="244.0" font-size="15" fill="#dc2626" font-weight="600">C17 0.1µ ＋ C15/C16 10µ</text>
+<polyline points="545.70011,414.0 636.50011,291.0 646.50011,291.0" fill="none" stroke="#0d9488" stroke-width="2"/><text x="652.50011" y="287.0" font-size="15" font-weight="700" fill="#374151">7: BOOT</text><text x="652.50011" y="306.0" font-size="15" fill="#0d9488" font-weight="600">C18 0.1µ（BOOT–SW 間）</text>
+<line x1="426.9" y1="188.50011" x2="426.9" y2="31.000055000000003" stroke="#dc2626" stroke-width="2"/><text x="426.9" y="3.0000550000000032" text-anchor="middle" font-size="15" font-weight="700" fill="#374151">9: PGND</text><text x="426.9" y="21.000055000000003" text-anchor="middle" font-size="15" fill="#dc2626" font-weight="600">PGND（C15/C16 の GND 側をここへ）</text>
+<line x1="490.69989" y1="353.50011" x2="490.69989" y2="489.000055" stroke="#dc2626" stroke-width="2"/><text x="490.69989" y="509.000055" text-anchor="middle" font-size="15" font-weight="700" fill="#374151">6: SW</text><text x="490.69989" y="527.000055" text-anchor="middle" font-size="15" fill="#dc2626" font-weight="600">L1 の 1 番ピンへ（短く太く）</text>
+<text x="450.0" y="512" text-anchor="middle" font-size="13" fill="#6b7280">U7 (TPS56637, 上から見た図・パッドは実寸比)</text></svg></div>
+<ul>
+<li>TI のデータシート §10.1 に、次のように書かれています。
+  <ul>
+  <li>入力コンデンサ（C17・C15・C16）と出力コンデンサ（C19〜C21）は、IC にできるだけ近く置く。</li>
+  <li>SW の配線（U7 → L1）は、短く太くする。</li>
+  <li>帰還（FB）の配線は、SW や L1 から離して、小さくまとめる。</li>
+  </ul></li>
+<li>置く順番の目安は次のとおりです。
+  <ol>
+  <li>C17 0.1µ を VIN(8)–PGND(9) の真横に置きます。</li>
+  <li>C15・C16 をその外側に置きます。</li>
+  <li>L1 を SW 側に置きます。</li>
+  <li>C19〜C21 を L1 の出力側に置きます。</li>
+  <li>R10・R11・R12・C22 を、FB(2) 側（L1 と反対側）に置きます。</li>
+  </ol></li>
+<li>R10（上側の抵抗）は、L1 の横ではなく、<b>出力コンデンサの所から別の細い線で</b>引きます（データシートの第8項）。</li>
+<li>データシートは 4層基板を勧めています（第1項）。今の設定は 2層（F.Cu / B.Cu）です。層数は配線を始める前に決めておくのがよいです。</li>
+</ul>
+
+<h2>5. その他のブロック</h2>
+<table><tr><th>ブロック</th><th>部品</th><th>置き方</th></tr><tr><td>電源入口</td><td>F1, D2 (TVS), C14 220µ</td><td>J8 (XT60 入力) のすぐ後ろに。電流の順番は J8 → F1 → C14・D2 → 各 eFuse・U7 です。</td></tr><tr><td>電池電圧の監視</td><td>R13 100k, R14 22k, C23 100n</td><td>R14 と C23 は MCU の 26 番ピン (PC0) の近くに置きます。R13 は +BATT の近くでも構いません。</td></tr><tr><td>5V 系の切り替え</td><td>Q1〜Q4, R5, R6, R8</td><td>4つのトランジスタをひとかたまりにします。Q3 (AO3401A) は 5V の主電流が流れるので、太い配線でつなぎます。R5 は Q1 の G、R6 は Q2・Q4 の B、R8 は Q3 の G の近くに置きます。</td></tr><tr><td>USB 電源スイッチ</td><td>U4, C56 1µ, R4, R7</td><td>C56 は U4 の 1 番 (IN) の横に置きます。R4 は 4 番 (/OC)、R7 は 3 番 (EN) の近くです。</td></tr><tr><td>3.3V レギュレータ</td><td>U5, C8 22µ, C9 22µ (タンタル), D1</td><td>C8 は U5 の 3 番 (VI)、C9 はタブ (VO) の横に置きます。<b>C9 は + の向きに注意してください。</b>D1 は U5 の近くに置きます。</td></tr><tr><td>USB</td><td>J2, U6, R2, R3</td><td>U6 (ESD 保護) は J2 のすぐ内側に置き、D+/D- は J2 → U6 → MCU の順に通します。R2 は J2 の B5 (CC2)、R3 は A5 (CC1) の近くです。</td></tr><tr><td>IMU</td><td>U2, C5, C6</td><td>C5 と C6 は U2 の 5 番 (VDD_IO) と 8 番 (VDD) に1個ずつ置きます。U2 自体は、U7・L1 (スイッチング電源) と大電流の配線から離します。</td></tr><tr><td>Dynamixel</td><td>U3, C7, R1</td><td>C7 は U3 の 8 番 (VCC) の横に置きます。R1 は DXL_DATA 上ならどこでもよいので、U3 の近くにまとめます。U3 は J4〜J7 と MCU の間に置きます。</td></tr><tr><td>クロック</td><td>Y1, C13</td><td>Y1 は MCU の 23 番 (PH0) のすぐ近くに置きます (配線を短く)。C13 は Y1 の 4 番 (Vcc) の横です。</td></tr><tr><td>リセット・ブート</td><td>C1, R9, SW1, SW2</td><td>C1 は MCU の 25 番 (NRST)、R9 は 138 番 (BOOT0) の近くです。SW1・SW2 は押しやすい場所で構いません。</td></tr></table>
+
+<h2>6. IC 自体の置き場所（今の大部品配置に合わせた案）</h2>
+<ul>
+<li>XT60 入力（J8）と脚用 XT60（J12〜J15）が左下に集まっています。電源系（F1・C14・D2、U8〜U11、U7・L1）は左側にまとめます。こうすると、大電流の配線が短くなります。</li>
+<li>MCU（U1）は中央下です。ADC・EN・FLT のピン（左辺と下辺の左寄り）が電源側を向いているので、eFuse からの信号線は短くできます。</li>
+<li>USB の J2 は MCU の右下にあります。Power_Management（U4・U5・Q1〜Q4）は J2 と MCU の間に置くと、配線が素直になります。</li>
+<li>Dynamixel の U3 は、J4〜J7（右側）と MCU の右辺の間に置きます。</li>
+<li>IMU（U2）は、ロボットのどこに付けたいか（重心の近くなど）で決めてください。ここは私には決められません。</li>
+<li>まだ基板外形（Edge.Cuts）がありません。外形を先に描いておくと、置ける範囲がはっきりします。</li>
+</ul>
+</body></html>
